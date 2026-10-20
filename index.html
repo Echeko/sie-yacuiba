@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dirección Distrital de Educación de Yacuiba</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3f5f6;--surface:#ffffff;--ink:#16252b;--muted:#5b6b72;--line:#d5dde0;
+  --accent:#0e6b5c;--accent-ink:#ffffff;--calc:#e7f1ee;--bad:#b3261e;--bad-bg:#fbe9e7;
+  --warn:#8a5a00;--warn-bg:#fff1d6;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1a1e;--surface:#17252a;--ink:#e6eef0;--muted:#97a8ae;--line:#2c3f45;
+  --accent:#4cc3a9;--accent-ink:#06211b;--calc:#1c3a37;--bad:#ff8a80;--bad-bg:#3b1f1d;--warn:#ffd27a;--warn-bg:#3a2e12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding:24px max(16px,env(safe-area-inset-left,0px)) 56px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--font-display);margin:0;text-wrap:balance}
+h1{font-size:clamp(21px,3.6vw,28px);line-height:1.15;letter-spacing:-.01em}
+h2{font-size:19px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn[disabled]{opacity:.6;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+input.t,select.t{font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0}
+
+/* acceso */
+.login{max-width:380px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.head{text-align:center}
+.logo{display:block;width:auto;height:auto;max-width:160px;max-height:120px;object-fit:contain;margin:0 auto 14px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo-sm{display:block;width:auto;height:auto;max-width:64px;max-height:64px;object-fit:contain;flex:none}
+.link.danger{color:var(--bad)}
+.acts .link{display:inline-block;margin:2px 14px 2px 0}
+.acts .link:last-child{margin-right:0}
+.pwres{background:var(--calc);border:1px solid var(--accent);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.pwres .clave{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.08em;font-weight:600}
+.opsrow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.opsrow .full{grid-column:1/-1}
+.opsrow .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.opsrow label.chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:500}
+.tagi{font-size:11px!important;font-weight:600!important;color:var(--muted)}
+.tagi.warn{color:var(--bad)}
+.banner{background:var(--calc);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+@media (max-width:820px){.opsrow{grid-template-columns:1fr}}
+/* menú de operativos */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.content{display:flex;flex-direction:column;gap:20px;min-width:0}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:sticky;top:12px}
+.side-t{margin:0;padding:12px 14px;background:var(--accent);color:var(--accent-ink);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.mi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer}
+.mi:last-child{border-bottom:0}
+.mi svg{flex:none;width:18px;height:18px;color:var(--muted)}
+.mi span.tx{display:flex;flex-direction:column;min-width:0}
+.mi small{font-weight:400;font-size:12px;color:var(--muted)}
+.mi[aria-current="page"]{background:var(--calc);color:var(--accent);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.mi[aria-current="page"] svg{color:var(--accent)}
+.soonbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;display:flex;overflow-x:auto}
+  .side-t{display:none}
+  .mi{width:auto;flex:none;white-space:nowrap;border-bottom:0;border-right:1px solid var(--line)}
+  .mi[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}
+}
+.msg{font-size:14px;color:var(--bad);min-height:20px;margin:0}
+.msg.ok{color:var(--accent)}
+
+/* cabecera */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pw{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+
+/* pestañas */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px 9px;cursor:pointer;display:flex;gap:8px;align-items:baseline;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab small{font-family:var(--font-num);font-weight:400;font-size:12px;color:var(--muted)}
+
+/* editor */
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted);min-height:20px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--bad)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0}
+th{background:var(--surface);font-weight:600;padding:8px 6px;text-align:center;vertical-align:middle}
+thead th{font-size:12px;color:var(--muted)}
+thead tr:first-child th{color:var(--ink);font-size:13px}
+th small{font-weight:400}
+th.tri{background:var(--calc)}
+th.area,td.area{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;min-width:170px;max-width:230px;padding:8px 10px;border-right:2px solid var(--line)}
+td.area b{display:block;font-weight:600}
+td.area span{display:block;font-size:12px;color:var(--muted)}
+tr.grp td{background:var(--calc);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent);padding:6px 10px;border-right:0}
+tr.grp td span{position:sticky;left:10px}
+td.cell{min-width:78px;width:78px}
+td.cell input{width:100%;border:0;background:transparent;color:var(--ink);font-family:var(--font-num);font-size:14px;text-align:center;padding:11px 4px;-moz-appearance:textfield}
+td.cell input::-webkit-outer-spin-button,td.cell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td.cell input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--calc)}
+td.cell input.bad{background:var(--bad-bg);color:var(--bad)}
+td.calc{background:var(--calc);font-family:var(--font-num);text-align:center;min-width:78px;font-size:14px;padding:11px 4px}
+tr.prom td{border-top:2px solid var(--line);font-weight:600}
+tr.prom td.area{background:var(--calc)}
+.note{font-size:13px;color:var(--muted);max-width:75ch;margin:0}
+details.qual{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 16px}
+details.qual summary{cursor:pointer;font-weight:600;padding:12px 0}
+.qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;padding-bottom:16px}
+.qrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.qrow textarea{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:96px;resize:vertical;min-width:0}
+
+/* administrador */
+.counters table{width:auto;min-width:0;background:var(--surface)}
+.counters th,.counters td{padding:8px 14px;text-align:center}
+.counters td:first-child,.counters th:first-child{text-align:left}
+.counters td{font-family:var(--font-num);font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.toolbar label.f{flex:1 1 220px}
+td.txt{padding:8px 10px;text-align:left}
+td.cc{text-align:center;padding:6px 4px;min-width:54px}
+td.mono{font-family:var(--font-num);font-size:13px}
+.chip{display:inline-block;font-family:var(--font-num);font-size:12px;border-radius:4px;padding:2px 6px;min-width:34px;text-align:center}
+.chip.ok{background:var(--calc);color:var(--accent);font-weight:600}
+.chip.part{background:var(--warn-bg);color:var(--warn)}
+.chip.none{color:var(--muted)}
+.na{color:var(--muted);opacity:.5}
+.lvl-start td,.lvl-start th{border-left:2px solid var(--line)}
+.link{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:4px}
+.back{align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var CFG=window.APP_CONFIG||{};
+var G=CFG.GESTION||2026;
+var DOMINIO=CFG.DOMINIO||'yacuiba-ue.com';
+var TRI=['Primer trimestre','Segundo trimestre','Tercer trimestre'];
+/* Trimestres que las unidades educativas llenan. Por defecto solo el tercero.
+   Para habilitar otros, agregue en config.js, por ejemplo: TRIMESTRES: [1,2,3] */
+var TA=(Array.isArray(CFG.TRIMESTRES)&&CFG.TRIMESTRES.length?CFG.TRIMESTRES:[3])
+  .map(function(x){return (+x)-1;}).filter(function(x){return x>=0&&x<=2;}).sort();
+if(!TA.length)TA=[2];
+function tOn(t){return TA.indexOf(t)>=0;}
+var SHOWTOT=TA.length===3;   /* el total de la gestión solo tiene sentido con los tres trimestres */
+function tNames(){return TA.map(function(t){return TRI[t].toLowerCase();}).join(', ');}
+var M3=[['Promedio de aprovechamiento','Aprov.'],['% de avance curricular','Avance'],['% de abandono','Abandono']];
+var M4=[['Promedio de aprovechamiento','Aprov.'],['% de avance curricular','Avance'],['% de reprobados','Reprob.'],['% de abandono','Abandono']];
+
+var LEVELS=[
+ {key:'inicial',tab:'Inicial',title:'Educación Inicial en Familia Comunitaria',metrics:M3,totalIdx:[1,2],grouped:false,
+  rows:[
+   {a:'Vida, Tierra y Territorio',s:'Ciencias Naturales'},
+   {a:'Comunidad y Sociedad',s:'Comunicación y lenguaje, Música, Artes Plásticas y Visuales, Ciencias Sociales y Recreación'},
+   {a:'Cosmos y Pensamiento',s:'Desarrollo sociocultural, afectivo y espiritual'},
+   {a:'Ciencia, Tecnología y Producción',s:'Matemática, Técnica Tecnológica'}]},
+ {key:'primaria',tab:'Primaria',title:'Educación Primaria Comunitaria Vocacional',metrics:M4,totalIdx:[0,1,2,3],grouped:true,qual:true,
+  rows:[
+   {c:'Comunidad y Sociedad',a:'Comunicación y Lenguaje, originaria y extranjera'},
+   {c:'Comunidad y Sociedad',a:'Ciencias Sociales'},
+   {c:'Comunidad y Sociedad',a:'Educación Física y Deportes'},
+   {c:'Comunidad y Sociedad',a:'Educación Musical'},
+   {c:'Comunidad y Sociedad',a:'Artes Plásticas y Visuales'},
+   {c:'Ciencia Tecnológica y Productiva',a:'Matemática'},
+   {c:'Ciencia Tecnológica y Productiva',a:'Técnica Tecnológica'},
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales'},
+   {c:'Cosmos y Pensamiento',a:'Valores Espirituales y Religiones'}]},
+ {key:'secundaria',tab:'Secundaria',title:'Educación Secundaria Comunitaria Productiva',metrics:M4,totalIdx:[0,1,2,3],grouped:true,qual:true,
+  rows:[
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales',s:'Biología-Geografía'},
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales',s:'Física'},
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales',s:'Química'},
+   {c:'Comunidad y Sociedad',a:'Comunicación y Lenguajes',s:'Lenguaje castellana y originaria'},
+   {c:'Comunidad y Sociedad',a:'Comunicación y Lenguajes',s:'Lengua extranjera'},
+   {c:'Comunidad y Sociedad',a:'Ciencias Sociales'},
+   {c:'Comunidad y Sociedad',a:'Educación Física y Deportes'},
+   {c:'Comunidad y Sociedad',a:'Educación Musical'},
+   {c:'Comunidad y Sociedad',a:'Artes Plásticas y Visuales'},
+   {c:'Cosmos y Pensamiento',a:'Cosmovisiones, Filosofía y Psicología'},
+   {c:'Cosmos y Pensamiento',a:'Valores Espirituales y Religiones'},
+   {c:'Ciencia Tecnológica y Producción',a:'Matemática'},
+   {c:'Ciencia Tecnológica y Producción',a:'Técnica Tecnológica',s:'General'},
+   {c:'Ciencia Tecnológica y Producción',a:'Técnica Tecnológica',s:'Especializada'}]}
+];
+function levelByKey(k){return LEVELS.filter(function(l){return l.key===k;})[0];}
+
+/* ---------- utilidades ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+/* avance curricular (metrica 1): maximo 33 por trimestre; el resto: 0 a 100 */
+function lim(L,c){return (c%L.metrics.length)===1?33:100;}
+function num(v,mx){if(v===''||v==null)return null;var x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0&&x<=(mx||100)?x:null;}
+function mean(a){a=a.filter(function(x){return x!==null;});return a.length?a.reduce(function(p,c){return p+c;},0)/a.length:null;}
+function sum(a){a=a.filter(function(x){return x!==null;});return a.length?a.reduce(function(p,c){return p+c;},0):null;}
+function r2(x){return x===null?null:Math.round(x*100)/100;}
+function fmt(x){return x===null?'':String(r2(x));}
+
+function emptyVals(L){return L.rows.map(function(){return new Array(L.metrics.length*3).fill('');});}
+function normalize(L,d){
+  var n=L.metrics.length*3,vals=null;
+  if(d&&Array.isArray(d.vals)&&d.vals.length===L.rows.length){
+    vals=d.vals.map(function(r){var o=[];for(var i=0;i<n;i++)o.push(r&&r[i]!=null?String(r[i]):'');return o;});
+  }
+  return {vals:vals||emptyVals(L),qual:(d&&d.qual&&typeof d.qual==='object')?d.qual:{}};
+}
+function compute(L,vals){
+  var k=L.metrics.length,out=[];
+  vals.forEach(function(row){
+    var v=row.map(function(x,c){return num(x,lim(L,c));});
+    var tot=L.totalIdx.map(function(m){var a=[v[m],v[k+m],v[2*k+m]];return m===1?sum(a):mean(a);});
+    out.push(v.concat(tot));
+  });
+  var width=out[0].length,prom=[];
+  for(var c=0;c<width;c++)prom.push(mean(out.map(function(r){return r[c];})));
+  return {rows:out,prom:prom};
+}
+function fillRatio(L,vals,t){
+  var k=L.metrics.length,f=0,tot=L.rows.length*k;
+  vals.forEach(function(r){for(var m=0;m<k;m++){if(num(r[t*k+m],lim(L,t*k+m))!==null)f++;}});
+  return f/tot;
+}
+function colsOn(L){
+  var k=L.metrics.length,a=[];
+  for(var t=0;t<3;t++)if(tOn(t))for(var m=0;m<k;m++)a.push(t*k+m);
+  if(SHOWTOT)for(var j=0;j<L.totalIdx.length;j++)a.push(3*k+j);
+  return a;
+}
+function totalHeads(L){return L.totalIdx.map(function(m){return m===1?'Avance (suma)':L.metrics[m][1];});}
+
+/* matriz para Excel */
+function matrix(L,vals){
+  var k=L.metrics.length,calc=compute(L,vals),h1=['Campo','Área','Subárea'],h2=['','',''];
+  TRI.forEach(function(t,ti){if(!tOn(ti))return;L.metrics.forEach(function(m,i){h1.push(i?'':t);h2.push(m[1]);});});
+  if(SHOWTOT)totalHeads(L).forEach(function(t,i){h1.push(i?'':'Total de la gestión');h2.push(t);});
+  var cols=colsOn(L);
+  var body=L.rows.map(function(r,i){
+    return [r.c||'',r.a,r.s||''].concat(cols.map(function(c){var x=calc.rows[i][c];return x===null?'':r2(x);}));
+  });
+  var prom=['PROMEDIO','',''].concat(cols.map(function(c){var x=calc.prom[c];return x===null?'':r2(x);}));
+  return {head:[h1,h2],body:body,prom:prom};
+}
+function xlsxSave(wb,name){
+  if(!window.XLSX){alert('No se cargó la librería de Excel. Revise su conexión.');return;}
+  window.XLSX.writeFile(wb,name);
+}
+
+/* ---------- Supabase ---------- */
+var sb=null,me=null;
+var timers={},pending={};
+
+function queueSave(ownerId,key,datos,ed){
+  var id=ownerId+':'+key;
+  pending[id]=true;
+  if(ed)ed.setStatus('Sin guardar…','');
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(function(){
+    if(ed)ed.setStatus('Guardando…','');
+    sb.from('cuadros').upsert(
+      {user_id:ownerId,gestion:G,nivel:key,datos:datos,updated_at:new Date().toISOString()},
+      {onConflict:'user_id,gestion,nivel'}
+    ).then(function(res){
+      if(res.error){if(ed)ed.setStatus('No se pudo guardar. Revise su conexión; se reintentará al seguir escribiendo.','warn');return;}
+      delete pending[id];
+      if(ed)ed.setStatus('Guardado ✓','ok');
+    });
+  },700);
+}
+window.addEventListener('beforeunload',function(e){if(Object.keys(pending).length){e.preventDefault();e.returnValue='';}});
+
+/* ---------- editor de tablas ---------- */
+function Editor(root,o){
+  var levels=o.levels,current=levels[0].key;
+  root.innerHTML='<div class="tabs" id="tabs"></div><div id="panel" style="display:flex;flex-direction:column;gap:16px;margin-top:16px"></div>';
+  var self={setStatus:function(m,c){var e=$('status');if(e){e.textContent=m;e.className='status '+(c||'');}}};
+
+  function counts(L){
+    var tot=0,filled=0,bad=0,kk=L.metrics.length;
+    o.data(L.key).vals.forEach(function(r){r.forEach(function(v,c){if(!tOn(Math.floor(c/kk)))return;tot++;if(v!==''){filled++;if(num(v,lim(L,c))===null)bad++;}});});
+    return {tot:tot,filled:filled,bad:bad};
+  }
+  function renderTabs(){
+    var el=$('tabs');el.innerHTML='';
+    levels.forEach(function(L){
+      var b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');
+      b.setAttribute('aria-selected',L.key===current);
+      var c=counts(L);
+      b.innerHTML=L.tab+' <small id="cnt-'+L.key+'">'+c.filled+'/'+c.tot+'</small>';
+      b.onclick=function(){current=L.key;renderTabs();renderPanel();};
+      el.appendChild(b);
+    });
+  }
+  function updCount(L){var c=counts(L),e=$('cnt-'+L.key);if(e)e.textContent=c.filled+'/'+c.tot;}
+
+  function renderPanel(){
+    var L=levelByKey(current),k=L.metrics.length,d=o.data(L.key);
+    var calc=compute(L,d.vals),totW=L.totalIdx.length,cols=colsOn(L),colSpan=cols.length,ro=!!o.readonly;
+    var h='<div class="panel-head"><div><p class="eyebrow">Nivel</p><h2>'+esc(L.title)+'</h2></div><div class="actions">';
+    if(!ro)h+='<button class="btn primary" id="b-xlsx" type="button">Descargar Excel</button><button class="btn danger" id="b-clear" type="button">Borrar este nivel</button>';
+    h+='</div></div>';
+    if(!ro)h+='<div class="status" id="status" role="status"></div>';
+    h+='<div class="status warn" id="warn"></div>';
+    h+='<div class="tablewrap"><table><thead><tr><th class="area" rowspan="2">Campos y áreas</th>';
+    TRI.forEach(function(t,ti){if(tOn(ti))h+='<th class="tri" colspan="'+k+'">'+t+'</th>';});
+    if(SHOWTOT)h+='<th colspan="'+totW+'">Total de la gestión</th>';
+    h+='</tr><tr>';
+    for(var t=0;t<3;t++)if(tOn(t))L.metrics.forEach(function(m,mi){h+='<th title="'+m[0]+(mi===1?' (máximo 33)':' (0 a 100)')+'">'+m[1]+(mi===1?'<br><small>máx. 33</small>':'')+'</th>';});
+    if(SHOWTOT)totalHeads(L).forEach(function(x,i){var m=L.totalIdx[i];h+='<th title="'+(m===1?'Suma de los tres trimestres, máximo 100':'Promedio de los tres trimestres')+'">'+x+'</th>';});
+    h+='</tr></thead><tbody>';
+    var lastG=null;
+    L.rows.forEach(function(r,i){
+      if(L.grouped&&r.c!==lastG){lastG=r.c;h+='<tr class="grp"><td colspan="'+(colSpan+1)+'"><span>'+esc(r.c)+'</span></td></tr>';}
+      h+='<tr><td class="area"><b>'+esc(r.a)+'</b>'+(r.s?'<span>'+esc(r.s)+'</span>':'')+'</td>';
+      for(var c=0;c<3*k;c++){
+        if(!tOn(Math.floor(c/k)))continue;
+        var v=d.vals[i][c];
+        if(ro){h+='<td class="calc">'+esc(v)+'</td>';continue;}
+        h+='<td class="cell"><input type="text" inputmode="decimal" autocomplete="off" id="c-'+i+'-'+c+'" data-r="'+i+'" data-c="'+c+'" value="'+esc(v)+'" aria-label="'+esc(r.a+(r.s?' '+r.s:'')+', '+TRI[Math.floor(c/k)]+', '+L.metrics[c%k][0])+'"'+(v!==''&&num(v,lim(L,c))===null?' class="bad"':'')+'></td>';
+      }
+      if(SHOWTOT)for(var j=0;j<totW;j++)h+='<td class="calc" id="t-'+i+'-'+j+'">'+fmt(calc.rows[i][3*k+j])+'</td>';
+      h+='</tr>';
+    });
+    h+='<tr class="prom"><td class="area">PROMEDIO</td>';
+    cols.forEach(function(c2){h+='<td class="calc" id="p-'+c2+'">'+fmt(calc.prom[c2])+'</td>';});
+    h+='</tr></tbody></table></div>';
+    h+='<p class="note">'+(o.note||(SHOWTOT?'Aprovechamiento, reprobados y abandono van de 0 a 100. El avance curricular va de 0 a 33 en cada trimestre. Puede usar punto o coma. El total de avance es la suma de los tres trimestres (máximo 100). Los demás totales y la fila PROMEDIO son promedios. Todo se calcula solo.':'Aprovechamiento, reprobados y abandono van de 0 a 100. El avance curricular va de 0 a 33. Puede usar punto o coma. La fila PROMEDIO es el promedio de cada columna. Todo se calcula solo.'))+'</p>';
+    if(L.qual&&!ro){
+      var q=d.qual,open=TA.some(function(x){return q['t'+x];});
+      h+='<details class="qual"'+(open?' open':'')+'><summary>Valoración cualitativa (positivo y negativo '+(TA.length===1?'del '+tNames():'de cada trimestre')+')</summary><div class="qrow">';
+      TRI.forEach(function(t,ti){if(!tOn(ti))return;h+='<label for="q-'+ti+'">'+t+'<textarea id="q-'+ti+'" data-t="'+ti+'">'+esc(q['t'+ti]||'')+'</textarea></label>';});
+      h+='</div></details>';
+    }
+    $('panel').innerHTML=h;
+    if(!ro)bind(L);
+  }
+
+  function refresh(L){
+    var k=L.metrics.length,d=o.data(L.key),calc=compute(L,d.vals),totW=L.totalIdx.length;
+    calc.rows.forEach(function(r,i){for(var j=0;j<totW;j++){var e=$('t-'+i+'-'+j);if(e)e.textContent=fmt(r[3*k+j]);}});
+    calc.prom.forEach(function(p,c){var e=$('p-'+c);if(e)e.textContent=fmt(p);});
+    updCount(L);
+    var c=counts(L);
+    $('warn').textContent=c.bad?(c.bad+' celda(s) fuera de rango (avance máx. 33, demás de 0 a 100). No se cuentan en los cálculos.'):'';
+  }
+
+  function bind(L){
+    var d=o.data(L.key),panel=$('panel');
+    panel.querySelectorAll('td.cell input').forEach(function(inp){
+      inp.addEventListener('input',function(){
+        d.vals[+inp.dataset.r][+inp.dataset.c]=inp.value.trim();
+        inp.classList.toggle('bad',inp.value.trim()!==''&&num(inp.value,lim(L,+inp.dataset.c))===null);
+        refresh(L);o.onChange(L.key,self);
+      });
+      inp.addEventListener('keydown',function(e){
+        var r=+inp.dataset.r,c=+inp.dataset.c,t=null;
+        if(e.key==='Enter'||e.key==='ArrowDown')t=[r+1,c];else if(e.key==='ArrowUp')t=[r-1,c];else return;
+        var n=$('c-'+t[0]+'-'+t[1]);if(n){e.preventDefault();n.focus();n.select();}
+      });
+      inp.addEventListener('focus',function(){inp.select();});
+    });
+    panel.querySelectorAll('textarea').forEach(function(ta){
+      ta.addEventListener('input',function(){d.qual['t'+ta.dataset.t]=ta.value;o.onChange(L.key,self);});
+    });
+    var clear=$('b-clear'),armed=false;
+    clear.onclick=function(){
+      if(!armed){armed=true;clear.textContent='Confirmar: borrar todo';setTimeout(function(){armed=false;if($('b-clear'))$('b-clear').textContent='Borrar este nivel';},4000);return;}
+      var kk=L.metrics.length;d.vals.forEach(function(r){for(var c=0;c<3*kk;c++)if(tOn(Math.floor(c/kk)))r[c]='';});TA.forEach(function(t){delete d.qual['t'+t];});o.onChange(L.key,self);renderTabs();renderPanel();
+    };
+    $('b-xlsx').onclick=function(){
+      var m=matrix(L,d.vals),aoa=[[L.title+' - '+(o.owner||'')+' - Gestión '+G]].concat([[]],m.head,m.body,[m.prom]);
+      if(L.qual){aoa.push([],['Valoración cualitativa']);TRI.forEach(function(t,ti){if(tOn(ti)&&d.qual['t'+ti])aoa.push([t,d.qual['t'+ti]]);});}
+      var wb=window.XLSX.utils.book_new();window.XLSX.utils.book_append_sheet(wb,window.XLSX.utils.aoa_to_sheet(aoa),L.tab);
+      xlsxSave(wb,'cuadro_'+L.key+'_'+G+'.xlsx');
+    };
+    refresh(L);
+  }
+  renderTabs();renderPanel();
+  return self;
+}
+
+/* ---------- pantallas ---------- */
+var app=$('app');
+
+function fatal(msg){app.innerHTML='<div class="login"><h1>Dirección Distrital de Educación de Yacuiba</h1><p class="msg">'+esc(msg)+'</p></div>';}
+
+function showLogin(msg){
+  app.innerHTML='<form class="login" id="lf"><div class="head"><img class="logo" src="logo.png?v=2" alt="Logo" onerror="this.remove()"><h1>Dirección Distrital de Educación de Yacuiba</h1></div>'+
+   '<label class="f" for="lu">Usuario<input class="t" id="lu" autocomplete="username" autocapitalize="none" required></label>'+
+   '<label class="f" for="lp">Contraseña<input class="t" id="lp" type="password" autocomplete="current-password" required></label>'+
+   '<p class="msg" id="lm" role="alert">'+esc(msg||'')+'</p>'+
+   '<button class="btn primary" id="lb" type="submit">Entrar</button></form>';
+  $('lf').onsubmit=function(e){
+    e.preventDefault();
+    var u=$('lu').value.trim().toLowerCase().replace(/\s+/g,''),p=$('lp').value;
+    $('lb').disabled=true;$('lm').textContent='';
+    sb.auth.signInWithPassword({email:u+'@'+DOMINIO,password:p}).then(function(res){
+      if(res.error||!res.data||!res.data.user){$('lb').disabled=false;$('lm').textContent='Usuario o contraseña incorrectos.';return;}
+      enter(res.data.user);
+    });
+  };
+}
+
+function frame(){
+  app.innerHTML='<div class="top"><div class="brand"><img class="logo-sm" src="logo.png" alt="Logo" onerror="this.remove()"><div><p class="eyebrow">Dirección Distrital de Educación de Yacuiba · Gestión '+G+'</p><h1>'+esc(me.nombre)+'</h1></div></div>'+
+   '<div class="actions"><span style="font-size:13px;color:var(--muted)">Usuario: '+esc(me.usuario)+'</span>'+
+   '<button class="btn" id="b-pw" type="button">Cambiar contraseña</button><button class="btn" id="b-out" type="button">Salir</button></div></div>'+
+   '<div class="shell"><nav class="side" id="side" aria-label="Operativos"></nav>'+
+   '<div class="content"><div id="pwbox" hidden></div><div id="main"></div></div></div>';
+  $('b-out').onclick=function(){
+    var go=function(){sb.auth.signOut().then(function(){me=null;adm.pw=null;showLogin();});};
+    if(Object.keys(pending).length){alert_inline('Espere a que termine de guardarse.');return;}
+    go();
+  };
+  $('b-pw').onclick=function(){
+    var b=$('pwbox');
+    if(!b.hidden){b.hidden=true;return;}
+    b.hidden=false;
+    b.innerHTML='<form class="pw" id="pf"><label class="f" for="np">Nueva contraseña (mínimo 6 caracteres)<input class="t" id="np" type="password" autocomplete="new-password" minlength="6" required></label>'+
+     '<button class="btn primary" type="submit">Guardar contraseña</button><span class="msg" id="pm" role="status"></span></form>';
+    $('pf').onsubmit=function(e){
+      e.preventDefault();
+      sb.auth.updateUser({password:$('np').value}).then(function(res){
+        var m=$('pm');
+        if(res.error){m.className='msg';m.textContent='No se pudo cambiar la contraseña. '+(res.error.message||'');}
+        else{m.className='msg ok';m.textContent='Contraseña cambiada.';$('np').value='';}
+      });
+    };
+  };
+}
+function alert_inline(m){var e=$('status');if(e){e.textContent=m;e.className='status warn';}}
+
+/* ----- operativos (menú) ----- */
+var ICON={
+  cuadros:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>',
+  bono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.8c0 2.4-5 1.2-5 3.6 0 1.1 1.1 1.8 2.5 1.8s2.5-.6 2.5-1.6"/></svg>',
+  estad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+};
+/* Operativos que la página sabe dibujar. Su nombre, orden, estado y fecha límite
+   se administran desde la pantalla "Administrar operativos" (tabla operativos). */
+var OPS=[
+  {key:'cuadros',title:'Cuadro de Aprovechamiento',sub:'y Avance curricular',icon:ICON.cuadros,ready:true},
+  {key:'bono',title:'Bono Juancito Pinto',sub:'',icon:ICON.bono,ready:false},
+  {key:'estad',title:'Estadísticas',sub:'',icon:ICON.estad,ready:false}
+];
+ICON.admin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+var opsDb=null;   /* null = la tabla operativos todavía no existe: se muestran todos como antes */
+var curOp='';
+
+function loadOps(cb){
+  sb.from('operativos').select('*').order('orden').then(function(r){
+    if(r.error||!r.data||!r.data.length){opsDb=null;}
+    else{opsDb={};r.data.forEach(function(x){opsDb[x.clave]=x;});}
+    if(cb)cb();
+  });
+}
+function opInfo(o){
+  var r=opsDb&&opsDb[o.key];
+  return {key:o.key,icon:o.icon,ready:o.ready,
+    title:r?r.titulo:o.title,sub:r?(r.subtitulo||''):o.sub,
+    activo:r?!!r.activo:!opsDb,orden:r?r.orden:99,deadline:(r&&r.fecha_limite)||null,
+    closed:!!(r&&r.fecha_limite&&new Date(r.fecha_limite)<new Date())};
+}
+function visibleOps(){
+  var l=OPS.map(opInfo);
+  if(!me.es_admin)l=l.filter(function(o){return o.activo;});
+  l.sort(function(a,b){return a.orden-b.orden;});
+  return l;
+}
+function renderMenu(){
+  var side=$('side');if(!side)return;
+  var h='<p class="side-t">Operativos</p>'+visibleOps().map(function(o){
+    var tag='';
+    if(!o.activo)tag='<small class="tagi warn">Inactivo · solo usted lo ve</small>';
+    else if(o.deadline)tag='<small class="tagi'+(o.closed?' warn':'')+'">'+(o.closed?'Cerrado el ':'Cierra el ')+fdate(o.deadline)+'</small>';
+    return '<button class="mi" type="button" data-k="'+o.key+'"'+(o.key===curOp?' aria-current="page"':'')+'>'+o.icon+'<span class="tx">'+esc(o.title)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+tag+'</span></button>';
+  }).join('');
+  if(me.es_admin)h+='<button class="mi" type="button" data-k="admin"'+(curOp==='admin'?' aria-current="page"':'')+'>'+ICON.admin+'<span class="tx">Administrar operativos</span></button>';
+  side.innerHTML=h;
+  side.querySelectorAll('.mi').forEach(function(b){b.onclick=function(){
+    if(b.dataset.k===curOp)return;
+    if(Object.keys(pending).length){alert_inline('Espere a que termine de guardarse.');return;}
+    openOp(b.dataset.k);
+  };});
+}
+function openOp(k){
+  curOp=k;renderMenu();
+  var main=$('main');
+  if(k==='admin'){renderAdminOps();return;}
+  var op=visibleOps().filter(function(o){return o.key===k;})[0];
+  if(!op){main.innerHTML='<p class="note">Por ahora no hay operativos habilitados.</p>';return;}
+  if(op.key==='cuadros'){if(me.es_admin)adminStart();else schoolStart(op);return;}
+  main.innerHTML='<div class="soonbox"><h2>'+esc(op.title)+'</h2><p class="note">Este operativo todavía no está habilitado. Cuando se publique aparecerá aquí y podrá registrar su información.</p></div>';
+}
+
+/* ----- administrar operativos (solo administrador) ----- */
+function toLocalInput(iso){
+  if(!iso)return '';
+  var d=new Date(iso),p=function(n){return ('0'+n).slice(-2);};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+function renderAdminOps(){
+  var main=$('main');
+  if(!opsDb){
+    main.innerHTML='<div class="soonbox"><h2>Administrar operativos</h2><p class="msg">Todavía no está creada la tabla de operativos en Supabase. Ejecute el archivo <b>operativos.sql</b> (Supabase &gt; SQL Editor &gt; New query &gt; Run) y recargue la página.</p></div>';
+    return;
+  }
+  var list=visibleOps().filter(function(o){return opsDb[o.key];});
+  main.innerHTML='<div class="soonbox"><h2>Administrar operativos</h2><p class="note">Un operativo inactivo no aparece en el menú de las unidades educativas. Pasada la fecha límite, las unidades solo pueden consultar sus datos. Usted siempre puede ver y editar.</p></div>'+
+   '<div id="oplist" style="display:flex;flex-direction:column;gap:16px;margin-top:16px">'+list.map(function(o,i){
+    return '<div class="opsrow" data-k="'+o.key+'">'+
+     '<label class="f">Nombre<input class="t" data-f="t" maxlength="80" value="'+esc(o.title)+'"></label>'+
+     '<label class="f">Subtítulo (opcional)<input class="t" data-f="s" maxlength="80" value="'+esc(o.sub)+'"></label>'+
+     '<label class="f">Fecha límite (opcional)<input class="t" data-f="d" type="datetime-local" value="'+toLocalInput(o.deadline)+'"></label>'+
+     '<label class="f chk"><input data-f="a" type="checkbox"'+(o.activo?' checked':'')+'> Activo (visible para las unidades educativas)</label>'+
+     (o.ready?'':'<p class="note full">Este operativo todavía no tiene formulario. Aunque lo active, las unidades verán el aviso de "no habilitado".</p>')+
+     '<div class="bar full"><button class="btn primary" data-a="save" type="button">Guardar cambios</button>'+
+     '<button class="btn" data-a="up" type="button"'+(i===0?' disabled':'')+'>↑ Subir</button>'+
+     '<button class="btn" data-a="down" type="button"'+(i===list.length-1?' disabled':'')+'>↓ Bajar</button>'+
+     '<span class="msg" role="status"></span></div></div>';
+  }).join('')+'</div>';
+  main.querySelectorAll('.opsrow').forEach(function(row){
+    var k=row.dataset.k,msg=row.querySelector('.msg');
+    function f(n){return row.querySelector('[data-f="'+n+'"]');}
+    function say(t,ok){msg.className='msg'+(ok?' ok':'');msg.textContent=t;}
+    row.querySelector('[data-a="save"]').onclick=function(){
+      var t=f('t').value.trim(),d=f('d').value;
+      if(!t){say('El nombre no puede estar vacío.');return;}
+      var upd={titulo:t,subtitulo:f('s').value.trim()||null,activo:f('a').checked,fecha_limite:d?new Date(d).toISOString():null};
+      say('Guardando…',true);
+      sb.from('operativos').update(upd).eq('clave',k).select().then(function(r){
+        if(r.error||!r.data||!r.data.length){say('No se pudo guardar. Revise su conexión e intente de nuevo.');return;}
+        opsDb[k]=r.data[0];renderMenu();say('Guardado.',true);
+      });
+    };
+    function move(dir){
+      var i=list.map(function(o){return o.key;}).indexOf(k),j=i+dir;
+      if(j<0||j>=list.length)return;
+      var A=list[i].key,B=list[j].key,oa=opsDb[A].orden,ob=opsDb[B].orden;
+      if(oa===ob)ob=oa+dir;
+      Promise.all([
+        sb.from('operativos').update({orden:ob}).eq('clave',A),
+        sb.from('operativos').update({orden:oa}).eq('clave',B)
+      ]).then(function(){loadOps(function(){renderMenu();renderAdminOps();});});
+    }
+    row.querySelector('[data-a="up"]').onclick=function(){move(-1);};
+    row.querySelector('[data-a="down"]').onclick=function(){move(1);};
+  });
+}
+
+function enter(user){
+  sb.from('profiles').select('*').eq('id',user.id).single().then(function(res){
+    if(res.error||!res.data){sb.auth.signOut().then(function(){showLogin('Su cuenta no tiene perfil. Avise al administrador.');});return;}
+    me=res.data;frame();
+    loadOps(function(){var l=visibleOps();openOp(l.length?l[0].key:'');});
+  });
+}
+
+/* ----- unidad educativa ----- */
+function schoolStart(op){
+  var main=$('main'),niveles=LEVELS.filter(function(l){return (me.niveles||[]).indexOf(l.key)>=0;});
+  if(!niveles.length){main.innerHTML='<p class="note">Su unidad educativa no tiene niveles asignados. Avise al administrador.</p>';return;}
+  main.innerHTML='<p class="note">Cargando…</p>';
+  sb.from('cuadros').select('nivel,datos').eq('user_id',me.id).eq('gestion',G).then(function(res){
+    if(res.error){main.innerHTML='<p class="msg">No se pudieron cargar sus datos. Recargue la página.</p>';return;}
+    var data={};
+    niveles.forEach(function(L){
+      var row=(res.data||[]).filter(function(r){return r.nivel===L.key;})[0];
+      data[L.key]=normalize(L,row&&row.datos);
+    });
+    var box=main,closed=!!(op&&op.closed);
+    main.innerHTML='';
+    if(closed){main.innerHTML='<div class="banner">Este operativo cerró el '+fdate(op.deadline)+': puede consultar sus datos, pero ya no modificarlos.</div><div id="edbox" style="margin-top:16px"></div>';box=$('edbox');}
+    Editor(box,{levels:niveles,readonly:closed,data:function(k){return data[k];},owner:me.nombre,
+      onChange:function(k,ed){queueSave(me.id,k,data[k],ed);}});
+  });
+}
+
+/* ----- administrador ----- */
+var adm={profiles:[],cuadros:{},updated:{},tab:'resumen',unit:null,level:'primaria',q:'',filter:'todas'};
+
+function adminStart(){
+  $('main').innerHTML='<p class="note">Cargando las unidades educativas…</p>';
+  Promise.all([
+    sb.from('profiles').select('*').order('usuario'),
+    sb.from('cuadros').select('user_id,nivel,datos,updated_at').eq('gestion',G)
+  ]).then(function(r){
+    if(r[0].error||r[1].error){$('main').innerHTML='<p class="msg">No se pudieron cargar los datos. Recargue la página.</p>';return;}
+    adm.profiles=(r[0].data||[]).filter(function(p){return !p.es_admin;});
+    adm.cuadros={};adm.updated={};
+    (r[1].data||[]).forEach(function(row){
+      var L=levelByKey(row.nivel);if(!L)return;
+      var nd=normalize(L,row.datos);
+      (adm.cuadros[row.user_id]=adm.cuadros[row.user_id]||{})[row.nivel]=nd;
+      if(hasData(L,nd)&&(!adm.updated[row.user_id]||row.updated_at>adm.updated[row.user_id]))adm.updated[row.user_id]=row.updated_at;
+    });
+    adminRender();
+  });
+}
+/* ¿La unidad tiene algo escrito en los trimestres habilitados? (para la "última actualización") */
+function hasData(L,d){
+  var k=L.metrics.length;
+  for(var i=0;i<d.vals.length;i++)for(var c=0;c<3*k;c++)if(tOn(Math.floor(c/k))&&d.vals[i][c]!=='')return true;
+  return TA.some(function(t){return !!(d.qual['t'+t]&&String(d.qual['t'+t]).trim());});
+}
+function unitData(uid,key){
+  var c=adm.cuadros[uid]=adm.cuadros[uid]||{};
+  if(!c[key])c[key]=normalize(levelByKey(key),null);
+  return c[key];
+}
+function offers(p,key){return (p.niveles||[]).indexOf(key)>=0;}
+function status(p,L,t){
+  if(!offers(p,L.key))return null;
+  var c=adm.cuadros[p.id]&&adm.cuadros[p.id][L.key];
+  return c?fillRatio(L,c.vals,t):0;
+}
+function chip(x){
+  if(x===null)return '<span class="na">·</span>';
+  if(x>=0.9999)return '<span class="chip ok" title="Completo">✓</span>';
+  if(x>0)return '<span class="chip part" title="Incompleto">'+Math.round(x*100)+'%</span>';
+  return '<span class="chip none" title="Sin datos">—</span>';
+}
+function fdate(s){if(!s)return '';var d=new Date(s);return d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit'});}
+
+function adminRender(){
+  var main=$('main');
+  if(adm.tab!=='resumen')adm.pw=null;
+  var h='<div class="tabs" id="atabs">'+
+   [['resumen','Resumen de entrega'],['consolidado','Consolidado del distrito']].map(function(t){return '<button class="tab" type="button" role="tab" data-t="'+t[0]+'" aria-selected="'+(adm.tab===t[0]||(t[0]==='resumen'&&adm.tab==='unidad'))+'">'+t[1]+'</button>';}).join('')+
+   '</div><div id="aview" style="margin-top:16px;display:flex;flex-direction:column;gap:16px"></div>';
+  main.innerHTML=h;
+  main.querySelectorAll('#atabs .tab').forEach(function(b){b.onclick=function(){adm.tab=b.dataset.t;adminRender();};});
+  if(adm.tab==='resumen')viewResumen();else if(adm.tab==='consolidado')viewConsolidado();else viewUnidad();
+}
+
+function viewResumen(){
+  var v=$('aview');
+  var h=(adm.pw?'<div class="pwres" role="status"><span>Nueva contraseña de <b>'+esc(adm.pw.nombre)+'</b> (usuario <b>'+esc(adm.pw.usuario)+'</b>):</span><span class="clave">'+esc(adm.pw.clave)+'</span><div class="actions"><button class="btn" id="b-copy" type="button">Copiar</button><button class="btn" id="b-closepw" type="button">Cerrar</button></div><p class="note">Anótela y entréguela a la unidad ahora. Por seguridad no se vuelve a mostrar. La contraseña anterior ya no funciona.</p></div>':'')+(adm.flash?'<p class="msg'+(adm.flash.ok?' ok':'')+'" role="status">'+esc(adm.flash.t)+'</p>':'')+'<div class="counters"><p class="eyebrow">Unidades con el cuadro completo</p><div class="tablewrap" style="display:inline-block"><table><thead><tr><th>Nivel</th>'+TRI.filter(function(t,ti){return tOn(ti);}).map(function(t){return '<th>'+t+'</th>';}).join('')+'</tr></thead><tbody>';
+  LEVELS.forEach(function(L){
+    var list=adm.profiles.filter(function(p){return offers(p,L.key);});
+    h+='<tr><td>'+L.tab+'</td>';
+    for(var t=0;t<3;t++){
+      if(!tOn(t))continue;
+      var ok=list.filter(function(p){return status(p,L,t)>=0.9999;}).length;
+      h+='<td>'+ok+' de '+list.length+'</td>';
+    }
+    h+='</tr>';
+  });
+  h+='</tbody></table></div></div>';
+  h+='<div class="toolbar"><label class="f" for="sq">Buscar por nombre o código<input class="t" id="sq" value="'+esc(adm.q)+'" autocomplete="off"></label>'+
+    '<label class="f" for="sf" style="flex:0 1 260px">Mostrar<select class="t" id="sf">'+
+    [['todas','Todas las unidades'],['p1','Con primer trimestre pendiente'],['p2','Con segundo trimestre pendiente'],['p3','Con tercer trimestre pendiente']].filter(function(o,i){return i===0||tOn(i-1);}).map(function(o){return '<option value="'+o[0]+'"'+(adm.filter===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+
+    '</select></label><div class="actions"><button class="btn" id="b-refresh" type="button">Actualizar</button></div></div>';
+  h+='<div class="tablewrap"><table><thead><tr><th rowspan="2" class="area">Unidad educativa</th>'+
+    LEVELS.map(function(L,i){return '<th colspan="'+TA.length+'" class="lvl-start">'+L.tab+'</th>';}).join('')+'<th rowspan="2">Última<br>actualización</th><th rowspan="2"></th></tr><tr>'+
+    LEVELS.map(function(){return TA.map(function(t,i){return '<th'+(i===0?' class="lvl-start"':'')+'>T'+(t+1)+'</th>';}).join('');}).join('')+'</tr></thead><tbody id="abody"></tbody></table></div>'+
+    '<p class="note" id="acount"></p>';
+  v.innerHTML=h;adm.flash=null;
+  if(adm.pw){
+    $('b-closepw').onclick=function(){adm.pw=null;viewResumen();};
+    $('b-copy').onclick=function(){
+      var t=adm.pw.clave,b=this,ok=function(){b.textContent='Copiada ✓';};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){});
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){}ta.remove();}
+    };
+  }
+  function body(){
+    var q=adm.q.trim().toLowerCase(),f=adm.filter,tt=f==='p1'?0:f==='p2'?1:f==='p3'?2:-1;
+    var list=adm.profiles.filter(function(p){
+      if(q&&(p.nombre+' '+p.usuario).toLowerCase().indexOf(q)<0)return false;
+      if(tt>=0)return LEVELS.some(function(L){var s=status(p,L,tt);return s!==null&&s<0.9999;});
+      return true;
+    });
+    $('abody').innerHTML=list.map(function(p){
+      var r='<tr><td class="area"><b>'+esc(p.nombre)+'</b><span>'+esc(p.usuario)+'</span></td>';
+      LEVELS.forEach(function(L){TA.forEach(function(t,i){r+='<td class="cc'+(i===0?' lvl-start':'')+'">'+chip(status(p,L,t))+'</td>';});});
+      return r+'<td class="txt mono">'+esc(fdate(adm.updated[p.id]))+'</td><td class="acts"><button class="link" data-u="'+p.id+'" type="button">Abrir</button><button class="link" data-k="'+p.id+'" type="button">Nueva clave</button><button class="link danger" data-x="'+p.id+'" type="button">Borrar datos</button></td></tr>';
+    }).join('');
+    $('acount').textContent=list.length+' de '+adm.profiles.length+' unidades. '+(TA.length===1?'T'+(TA[0]+1)+' es el '+tNames()+'.':TA.map(function(t){return 'T'+(t+1);}).join(', ')+' son los trimestres habilitados.')+' ✓ completo, porcentaje si falta llenar, — sin datos, · el nivel no aplica.';
+    $('abody').querySelectorAll('button[data-u]').forEach(function(b){b.onclick=function(){
+      adm.unit=adm.profiles.filter(function(p){return p.id===b.dataset.u;})[0];adm.tab='unidad';adminRender();};});
+    $('abody').querySelectorAll('button[data-k]').forEach(function(b){b.onclick=function(){
+      resetPass(adm.profiles.filter(function(p){return p.id===b.dataset.k;})[0]);};});
+    $('abody').querySelectorAll('button[data-x]').forEach(function(b){b.onclick=function(){
+      resetUnit(adm.profiles.filter(function(p){return p.id===b.dataset.x;})[0]);};});
+  }
+  body();
+  $('sq').oninput=function(){adm.q=this.value;body();};
+  $('sf').onchange=function(){adm.filter=this.value;body();};
+  $('b-refresh').onclick=adminStart;
+}
+
+/* Genera una contraseña nueva para una unidad (la guarda la función admin_reset_password en Supabase). */
+function genPass(){
+  var A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint32Array(8),o='',i;
+  window.crypto.getRandomValues(b);
+  for(i=0;i<8;i++)o+=A.charAt(b[i]%A.length);
+  return o;
+}
+function resetPass(p){
+  if(!p)return;
+  if(!window.confirm('¿Generar una contraseña nueva para '+p.nombre+' (usuario '+p.usuario+')?\n\nLa contraseña actual dejará de funcionar. Deberá anotar la nueva y entregarla a la unidad.'))return;
+  var np=genPass();
+  sb.rpc('admin_reset_password',{uid:p.id,nueva:np}).then(function(r){
+    if(r.error){
+      var m=String(r.error.message||'');
+      adm.flash={t:/Could not find|does not exist|PGRST202/i.test(m+(r.error.code||''))?'Falta ejecutar el archivo restablecer_clave.sql en Supabase (vea el LEEME).':'No se pudo cambiar la contraseña. '+m,ok:false};
+    }else adm.pw={nombre:p.nombre,usuario:p.usuario,clave:np};
+    viewResumen();
+  });
+}
+
+/* Borra los datos del trimestre habilitado de una unidad (todos sus niveles). */
+function resetUnit(p){
+  if(!p)return;
+  if(!window.confirm('¿Borrar los datos de '+p.nombre+' ('+tNames()+')?\n\nSe borrarán los datos de todos sus niveles de ese trimestre y la unidad podrá volver a llenarlos. Esta acción no se puede deshacer.'))return;
+  var now=new Date().toISOString(),jobs=[];
+  LEVELS.forEach(function(L){
+    var d=adm.cuadros[p.id]&&adm.cuadros[p.id][L.key];if(!d)return;
+    var kk=L.metrics.length;
+    d.vals.forEach(function(r){for(var c=0;c<3*kk;c++)if(tOn(Math.floor(c/kk)))r[c]='';});
+    TA.forEach(function(t){delete d.qual['t'+t];});
+    jobs.push(sb.from('cuadros').upsert({user_id:p.id,gestion:G,nivel:L.key,datos:d,updated_at:now},{onConflict:'user_id,gestion,nivel'}));
+  });
+  if(!jobs.length){adm.flash={t:p.nombre+' todavía no tenía datos guardados.',ok:true};viewResumen();return;}
+  Promise.all(jobs).then(function(rs){
+    if(rs.some(function(r){return r&&r.error;})){
+      adm.flash={t:'No se pudo borrar por completo los datos de '+p.nombre+'. Se volvieron a cargar los datos guardados; revise e intente de nuevo.',ok:false};
+      adminStart();return;
+    }
+    delete adm.updated[p.id];adm.flash={t:'Se borraron los datos de '+p.nombre+' ('+tNames()+').',ok:true};
+    viewResumen();
+  });
+}
+
+function avgVals(L,list){
+  return L.rows.map(function(_,i){
+    var out=[];
+    for(var c=0;c<L.metrics.length*3;c++){
+      var m=mean(list.map(function(d){return num(d.vals[i][c],lim(L,c));}));
+      out.push(fmt(m));
+    }
+    return out;
+  });
+}
+function levelList(L){
+  return adm.profiles.filter(function(p){return offers(p,L.key)&&adm.cuadros[p.id]&&adm.cuadros[p.id][L.key];})
+    .map(function(p){return adm.cuadros[p.id][L.key];});
+}
+
+function viewConsolidado(){
+  var v=$('aview'),L=levelByKey(adm.level);
+  v.innerHTML='<div class="panel-head"><div><p class="eyebrow">Promedio de las unidades que ya capturaron datos</p><h2>Distrito de Yacuiba</h2></div>'+
+    '<div class="actions"><button class="btn primary" id="b-all" type="button">Descargar Excel consolidado</button></div></div><div id="cons"></div>';
+  var box=$('cons');
+  var ed=Editor(box,{levels:LEVELS,readonly:true,owner:'Yacuiba',
+    data:function(k){return {vals:avgVals(levelByKey(k),levelList(levelByKey(k))),qual:{}};},
+    note:'Cada valor es el promedio de las unidades educativas que ya capturaron esa celda. Las celdas vacías no cuentan.'+(SHOWTOT?' El total de avance es la suma de los tres trimestres.':'')+' Esta tabla no se puede editar.'});
+  $('b-all').onclick=exportAll;
+}
+
+function exportAll(){
+  var wb=window.XLSX.utils.book_new(),X=window.XLSX.utils;
+  LEVELS.forEach(function(L){
+    var list=levelList(L),m=matrix(L,avgVals(L,list));
+    var aoa=[[L.title+' - Distrito de Yacuiba - Gestión '+G+' - promedio de '+list.length+' unidades educativas'],[]].concat(m.head,m.body,[m.prom]);
+    X.book_append_sheet(wb,X.aoa_to_sheet(aoa),(L.tab+' distrito').slice(0,31));
+    var head=[['Usuario','Unidad educativa','Campo','Área','Subárea'].concat(m.head[0].slice(3)),['','','','',''].concat(m.head[1].slice(3))];
+    var rows=[];
+    adm.profiles.forEach(function(p){
+      var d=adm.cuadros[p.id]&&adm.cuadros[p.id][L.key];if(!offers(p,L.key)||!d)return;
+      var mm=matrix(L,d.vals);
+      mm.body.forEach(function(r){rows.push([p.usuario,p.nombre].concat(r));});
+    });
+    X.book_append_sheet(wb,X.aoa_to_sheet(head.concat(rows)),(L.tab+' por unidad').slice(0,31));
+  });
+  var est=[['Usuario','Unidad educativa','Última actualización']];
+  LEVELS.forEach(function(L){TRI.forEach(function(t,ti){if(tOn(ti))est[0].push(L.tab+' - T'+(ti+1));});});
+  adm.profiles.forEach(function(p){
+    var r=[p.usuario,p.nombre,fdate(adm.updated[p.id])];
+    LEVELS.forEach(function(L){for(var t=0;t<3;t++){if(!tOn(t))continue;var s=status(p,L,t);r.push(s===null?'No aplica':s>=0.9999?'Completo':s>0?'Incompleto '+Math.round(s*100)+'%':'Sin datos');}});
+    est.push(r);
+  });
+  X.book_append_sheet(wb,X.aoa_to_sheet(est),'Estado de entrega');
+  var val=[['Usuario','Unidad educativa','Nivel','Trimestre','Valoración cualitativa']];
+  adm.profiles.forEach(function(p){LEVELS.forEach(function(L){
+    var d=adm.cuadros[p.id]&&adm.cuadros[p.id][L.key];if(!d)return;
+    TRI.forEach(function(t,ti){if(tOn(ti)&&d.qual['t'+ti])val.push([p.usuario,p.nombre,L.tab,t,d.qual['t'+ti]]);});
+  });});
+  X.book_append_sheet(wb,X.aoa_to_sheet(val),'Valoraciones');
+  xlsxSave(wb,'consolidado_yacuiba_'+G+'.xlsx');
+}
+
+function viewUnidad(){
+  var v=$('aview'),p=adm.unit;
+  if(!p){adm.tab='resumen';return adminRender();}
+  var niveles=LEVELS.filter(function(l){return offers(p,l.key);});
+  v.innerHTML='<button class="link back" id="b-back" type="button">← Volver al resumen</button><div><p class="eyebrow">Usuario '+esc(p.usuario)+' · Usted puede ver y corregir estos datos</p><h2>'+esc(p.nombre)+'</h2></div><div id="ue"></div>';
+  $('b-back').onclick=function(){adm.tab='resumen';adminRender();};
+  if(!niveles.length){$('ue').innerHTML='<p class="note">Esta unidad no tiene niveles asignados.</p>';return;}
+  Editor($('ue'),{levels:niveles,owner:p.nombre,data:function(k){return unitData(p.id,k);},
+    onChange:function(k,ed){adm.updated[p.id]=new Date().toISOString();queueSave(p.id,k,unitData(p.id,k),ed);}});
+}
+
+/* ---------- inicio ---------- */
+if(!CFG.SUPABASE_URL||/PEGUE/.test(CFG.SUPABASE_URL)||!CFG.SUPABASE_ANON_KEY||/PEGUE/.test(CFG.SUPABASE_ANON_KEY)){
+  fatal('Falta configurar el archivo config.js con la URL y la clave de Supabase.');
+}else if(!window.supabase){
+  fatal('No se pudo cargar Supabase. Revise su conexión a internet y recargue.');
+}else{
+  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+  sb.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if(s)enter(s.user);else showLogin();
+  });
+}
+})();
+</script>
+</body>
+</html>
