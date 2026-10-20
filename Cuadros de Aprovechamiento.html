@@ -1,0 +1,318 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cuadros de Aprovechamiento</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: cabecera con datos de la unidad, pestañas por nivel, tabla de captura con columna de áreas fija y fila PROMEDIO calculada. */
+:root{
+  --bg:#f3f5f6;
+  --surface:#ffffff;
+  --ink:#16252b;
+  --muted:#5b6b72;
+  --line:#d5dde0;
+  --accent:#0e6b5c;
+  --accent-ink:#ffffff;
+  --calc:#e7f1ee;
+  --bad:#b3261e;
+  --bad-bg:#fbe9e7;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1e;--surface:#17252a;--ink:#e6eef0;--muted:#97a8ae;--line:#2c3f45;
+  --accent:#4cc3a9;--accent-ink:#06211b;--calc:#1c3a37;--bad:#ff8a80;--bad-bg:#3b1f1d;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1e;--surface:#17252a;--ink:#e6eef0;--muted:#97a8ae;--line:#2c3f45;
+  --accent:#4cc3a9;--accent-ink:#06211b;--calc:#1c3a37;--bad:#ff8a80;--bad-bg:#3b1f1d;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--font-display);font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 6px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+label.f input{font:inherit;font-size:15px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{font:inherit;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 14px 9px;cursor:pointer;display:flex;gap:8px;align-items:baseline;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab small{font-family:var(--font-num);font-weight:400;font-size:12px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.panel-head h2{font-family:var(--font-display);font-size:19px;margin:0;text-wrap:balance}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.status{font-size:13px;color:var(--muted);min-height:20px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--bad)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0}
+th{background:var(--surface);font-weight:600;padding:8px 6px;text-align:center;vertical-align:middle}
+thead th{font-size:12px;color:var(--muted)}
+thead tr:first-child th{color:var(--ink);font-size:13px}
+th.tri{background:var(--calc)}
+th.area,td.area{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;min-width:170px;max-width:230px;padding:8px 10px;border-right:2px solid var(--line)}
+td.area b{display:block;font-weight:600}
+td.area span{display:block;font-size:12px;color:var(--muted)}
+tr.grp td{background:var(--calc);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent);padding:6px 10px;border-right:0}
+tr.grp td span{position:sticky;left:10px}
+td.cell{min-width:78px;width:78px}
+td.cell input{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font-family:var(--font-num);font-size:14px;text-align:center;padding:11px 4px;-moz-appearance:textfield}
+td.cell input::-webkit-outer-spin-button,td.cell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td.cell input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--calc)}
+td.cell input.bad{background:var(--bad-bg);color:var(--bad)}
+td.calc{background:var(--calc);font-family:var(--font-num);text-align:center;min-width:78px;font-size:14px;padding:11px 4px}
+tr.prom td,tr.prom th{border-top:2px solid var(--line);font-weight:600}
+tr.prom td.area{background:var(--calc)}
+.note{font-size:13px;color:var(--muted);max-width:75ch;margin:0}
+details.qual{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 16px}
+details.qual summary{cursor:pointer;font-weight:600;padding:12px 0}
+.qgroup{padding:4px 0 16px;display:flex;flex-direction:column;gap:8px}
+.qgroup h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0}
+.qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.qrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.qrow textarea{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:76px;resize:vertical;min-width:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Primer trimestre</p>
+    <h1>Promedio de aprovechamiento y % de avance curricular</h1>
+  </header>
+
+  <section class="meta" aria-label="Datos de la unidad">
+    <label class="f" for="m-ue">Unidad educativa<input id="m-ue" data-meta="ue" autocomplete="off"></label>
+    <label class="f" for="m-dis">Distrito<input id="m-dis" data-meta="dis" autocomplete="off"></label>
+    <label class="f" for="m-ges">Gestión<input id="m-ges" data-meta="ges" inputmode="numeric" autocomplete="off"></label>
+    <label class="f" for="m-lug">Lugar y fecha<input id="m-lug" data-meta="lug" autocomplete="off"></label>
+  </section>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panel"></div>
+</div>
+
+<script>
+(function(){
+var TRI=['Primer trimestre','Segundo trimestre','Tercer trimestre'];
+var M3=[['Promedio de aprovechamiento','Aprov.'],['% de avance curricular','Avance'],['% de abandono','Abandono']];
+var M4=[['Promedio de aprovechamiento','Aprov.'],['% de avance curricular','Avance'],['% de reprobados','Reprob.'],['% de abandono','Abandono']];
+
+var LEVELS=[
+ {key:'inicial',tab:'Inicial',title:'Educación Inicial en Familia Comunitaria',metrics:M3,totalIdx:[1,2],
+  totalLabels:['Total avance curricular de la gestión','Total abandono de la gestión'],grouped:false,
+  rows:[
+   {a:'Vida, Tierra y Territorio',s:'Ciencias Naturales'},
+   {a:'Comunidad y Sociedad',s:'Comunicación y lenguaje, Música, Artes Plásticas y Visuales, Ciencias Sociales y Recreación'},
+   {a:'Cosmos y Pensamiento',s:'Desarrollo sociocultural, afectivo y espiritual'},
+   {a:'Ciencia, Tecnología y Producción',s:'Matemática, Técnica Tecnológica'}]},
+ {key:'primaria',tab:'Primaria',title:'Educación Primaria Comunitaria Vocacional',metrics:M4,totalIdx:[0,1,2,3],grouped:true,qual:true,
+  rows:[
+   {c:'Comunidad y Sociedad',a:'Comunicación y Lenguaje, originaria y extranjera'},
+   {c:'Comunidad y Sociedad',a:'Ciencias Sociales'},
+   {c:'Comunidad y Sociedad',a:'Educación Física y Deportes'},
+   {c:'Comunidad y Sociedad',a:'Educación Musical'},
+   {c:'Comunidad y Sociedad',a:'Artes Plásticas y Visuales'},
+   {c:'Ciencia Tecnológica y Productiva',a:'Matemática'},
+   {c:'Ciencia Tecnológica y Productiva',a:'Técnica Tecnológica'},
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales'},
+   {c:'Cosmos y Pensamiento',a:'Valores Espirituales y Religiones'}]},
+ {key:'secundaria',tab:'Secundaria',title:'Educación Secundaria Comunitaria Productiva',metrics:M4,totalIdx:[0,1,2,3],grouped:true,qual:true,
+  rows:[
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales',s:'Biología-Geografía'},
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales',s:'Física'},
+   {c:'Vida, Tierra y Territorio',a:'Ciencias Naturales',s:'Química'},
+   {c:'Comunidad y Sociedad',a:'Comunicación y Lenguajes',s:'Lenguaje castellana y originaria'},
+   {c:'Comunidad y Sociedad',a:'Comunicación y Lenguajes',s:'Lengua extranjera'},
+   {c:'Comunidad y Sociedad',a:'Ciencias Sociales'},
+   {c:'Comunidad y Sociedad',a:'Educación Física y Deportes'},
+   {c:'Comunidad y Sociedad',a:'Educación Musical'},
+   {c:'Comunidad y Sociedad',a:'Artes Plásticas y Visuales'},
+   {c:'Cosmos y Pensamiento',a:'Cosmovisiones, Filosofía y Psicología'},
+   {c:'Cosmos y Pensamiento',a:'Valores Espirituales y Religiones'},
+   {c:'Ciencia Tecnológica y Producción',a:'Matemática'},
+   {c:'Ciencia Tecnológica y Producción',a:'Técnica Tecnológica',s:'General'},
+   {c:'Ciencia Tecnológica y Producción',a:'Técnica Tecnológica',s:'Especializada'}]}
+];
+
+var KEY='cuadros-trim1-v1';
+var state={meta:{ue:'',dis:'',ges:'2026',lug:''},vals:{},qual:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.vals)state=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+LEVELS.forEach(function(L){
+  var n=L.metrics.length*3;
+  if(!state.vals[L.key]||state.vals[L.key].length!==L.rows.length)state.vals[L.key]=L.rows.map(function(){return new Array(n).fill('');});
+  if(!state.qual[L.key])state.qual[L.key]={};
+});
+
+function num(v,mx){if(v===''||v==null)return null;var x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0&&x<=(mx||100)?x:null;}
+/* avance curricular (metrica 1): maximo 33 por trimestre; el resto de columnas: maximo 100 */
+function lim(L,c){return (c%L.metrics.length)===1?33:100;}
+function mean(a){a=a.filter(function(x){return x!==null;});return a.length?a.reduce(function(p,c){return p+c;},0)/a.length:null;}
+function sum(a){a=a.filter(function(x){return x!==null;});return a.length?a.reduce(function(p,c){return p+c;},0):null;}
+function fmt(x){return x===null?'':(Math.round(x*100)/100).toString();}
+
+/* calculo: devuelve matriz de filas (incluye total gestion) y fila promedio */
+function compute(L){
+  var k=L.metrics.length,out=[];
+  L.rows.forEach(function(r,i){
+    var v=state.vals[L.key][i].map(function(x,c){return num(x,lim(L,c));}),tot=L.totalIdx.map(function(m){var a=[v[m],v[k+m],v[2*k+m]];return m===1?sum(a):mean(a);});
+    out.push(v.concat(tot));
+  });
+  var width=out[0].length,prom=[];
+  for(var c=0;c<width;c++)prom.push(mean(out.map(function(r){return r[c];})));
+  return {rows:out,prom:prom};
+}
+
+var current=LEVELS[0].key;
+try{var h=location.hash.slice(1);if(LEVELS.some(function(l){return l.key===h;}))current=h;}catch(e){}
+
+function counts(L){
+  var tot=0,filled=0,bad=0;
+  state.vals[L.key].forEach(function(r){r.forEach(function(v,c){tot++;if(v!==''){filled++;if(num(v,lim(L,c))===null)bad++;}});});
+  return {tot:tot,filled:filled,bad:bad};
+}
+
+function renderTabs(){
+  var el=document.getElementById('tabs');el.innerHTML='';
+  LEVELS.forEach(function(L){
+    var b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',L.key===current);
+    var c=counts(L);
+    b.innerHTML=L.tab+' <small id="cnt-'+L.key+'">'+c.filled+'/'+c.tot+'</small>';
+    b.onclick=function(){current=L.key;try{history.replaceState(null,'','#'+L.key);}catch(e){}renderTabs();renderPanel();};
+    el.appendChild(b);
+  });
+}
+function updCount(L){var c=counts(L),e=document.getElementById('cnt-'+L.key);if(e)e.textContent=c.filled+'/'+c.tot;}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+
+function renderPanel(){
+  var L=LEVELS.filter(function(l){return l.key===current;})[0],k=L.metrics.length;
+  var calc=compute(L),totW=L.totalIdx.length,colSpan=3*k+totW;
+  var h='<div class="panel-head"><div><p class="eyebrow">Nivel</p><h2>'+esc(L.title)+'</h2></div>'+
+   '<div class="actions"><button class="btn primary" id="b-copy" type="button">Copiar para Excel</button>'+
+   '<button class="btn danger" id="b-clear" type="button">Borrar este nivel</button></div></div>'+
+   '<div class="status" id="status" role="status"></div>';
+  h+='<div class="tablewrap"><table><thead><tr><th class="area" rowspan="2">Campos y áreas</th>';
+  TRI.forEach(function(t){h+='<th class="tri" colspan="'+k+'">'+t+'</th>';});
+  h+='<th colspan="'+totW+'">Total de la gestión</th></tr><tr>';
+  for(var t=0;t<3;t++)L.metrics.forEach(function(m,mi){h+='<th title="'+m[0]+(mi===1?' (máximo 33)':' (0 a 100)')+'">'+m[1]+(mi===1?'<br><small>máx. 33</small>':'')+'</th>';});
+  L.totalIdx.forEach(function(m,i){h+='<th title="'+esc((L.totalLabels?L.totalLabels[i]:L.metrics[m][0])+(m===1?' (suma de los tres trimestres, máximo 100)':' (promedio de los tres trimestres)'))+'">'+(L.totalLabels?(m===1?'Avance':'Abandono'):L.metrics[m][1])+'</th>';});
+  h+='</tr></thead><tbody>';
+  var lastG=null;
+  L.rows.forEach(function(r,i){
+    if(L.grouped&&r.c!==lastG){lastG=r.c;h+='<tr class="grp"><td colspan="'+(colSpan+1)+'"><span>'+esc(r.c)+'</span></td></tr>';}
+    h+='<tr><td class="area"><b>'+esc(r.a)+'</b>'+(r.s?'<span>'+esc(r.s)+'</span>':'')+'</td>';
+    for(var c=0;c<3*k;c++){
+      var v=state.vals[L.key][i][c];
+      h+='<td class="cell"><input type="text" inputmode="decimal" autocomplete="off" id="c-'+i+'-'+c+'" data-r="'+i+'" data-c="'+c+'" value="'+esc(v)+'" aria-label="'+esc(r.a+(r.s?' '+r.s:'')+', '+TRI[Math.floor(c/k)]+', '+L.metrics[c%k][0])+'"'+(v!==''&&num(v,lim(L,c))===null?' class="bad"':'')+'></td>';
+    }
+    for(var j=0;j<totW;j++)h+='<td class="calc" id="t-'+i+'-'+j+'">'+fmt(calc.rows[i][3*k+j])+'</td>';
+    h+='</tr>';
+  });
+  h+='<tr class="prom"><td class="area">PROMEDIO</td>';
+  for(var c2=0;c2<colSpan;c2++)h+='<td class="calc" id="p-'+c2+'">'+fmt(calc.prom[c2])+'</td>';
+  h+='</tr></tbody></table></div>';
+  h+='<p class="note">Aprovechamiento, reprobados y abandono van de 0 a 100. El avance curricular va de 0 a 33 en cada trimestre. Puede usar punto o coma. El total de avance es la suma de los tres trimestres (máximo 100). Los demás totales y la fila PROMEDIO son promedios. Todo se calcula solo.</p>';
+  if(L.qual){
+    h+='<details class="qual"'+(hasQual(L)?' open':'')+'><summary>Valoración cualitativa (positivo y negativo de cada trimestre)</summary><div class="qgroup"><div class="qrow">';
+    TRI.forEach(function(t,ti){
+      var id='q-'+ti,val=(state.qual[L.key]['t'+ti])||'';
+      h+='<label for="'+id+'">'+t+'<textarea id="'+id+'" data-t="'+ti+'">'+esc(val)+'</textarea></label>';
+    });
+    h+='</div></div></details>';
+  }
+  document.getElementById('panel').innerHTML=h;
+  bind(L);
+}
+function hasQual(L){var q=state.qual[L.key];return [0,1,2].some(function(x){return q['t'+x];});}
+
+function setStatus(msg,cls){var e=document.getElementById('status');if(e){e.textContent=msg;e.className='status '+(cls||'');}}
+
+function refresh(L){
+  var k=L.metrics.length,calc=compute(L),totW=L.totalIdx.length;
+  calc.rows.forEach(function(r,i){for(var j=0;j<totW;j++){document.getElementById('t-'+i+'-'+j).textContent=fmt(r[3*k+j]);}});
+  calc.prom.forEach(function(p,c){document.getElementById('p-'+c).textContent=fmt(p);});
+  updCount(L);
+  var c=counts(L);
+  if(c.bad)setStatus(c.bad+' celda(s) fuera de rango. Revise los límites (avance máx. 33, demás 0 a 100). No se cuentan en los cálculos.','warn');
+  else setStatus('Guardado en este navegador.','ok');
+}
+
+function bind(L){
+  var panel=document.getElementById('panel');
+  panel.querySelectorAll('td.cell input').forEach(function(inp){
+    inp.addEventListener('input',function(){
+      state.vals[L.key][+inp.dataset.r][+inp.dataset.c]=inp.value.trim();
+      inp.classList.toggle('bad',inp.value.trim()!==''&&num(inp.value,lim(L,+inp.dataset.c))===null);
+      save();refresh(L);
+    });
+    inp.addEventListener('keydown',function(e){
+      var r=+inp.dataset.r,c=+inp.dataset.c,k=L.metrics.length*3,t=null;
+      if(e.key==='Enter'||e.key==='ArrowDown')t=[r+1,c];
+      else if(e.key==='ArrowUp')t=[r-1,c];
+      else return;
+      var n=document.getElementById('c-'+t[0]+'-'+t[1]);
+      if(n){e.preventDefault();n.focus();n.select();}
+    });
+    inp.addEventListener('focus',function(){inp.select();});
+  });
+  panel.querySelectorAll('textarea').forEach(function(ta){
+    ta.addEventListener('input',function(){state.qual[L.key]['t'+ta.dataset.t]=ta.value;save();setStatus('Guardado en este navegador.','ok');});
+  });
+  var clear=document.getElementById('b-clear'),armed=false;
+  clear.onclick=function(){
+    if(!armed){armed=true;clear.textContent='Confirmar: borrar todo';setTimeout(function(){armed=false;clear.textContent='Borrar este nivel';},4000);return;}
+    state.vals[L.key]=L.rows.map(function(){return new Array(L.metrics.length*3).fill('');});
+    state.qual[L.key]={};save();renderTabs();renderPanel();setStatus('Nivel borrado.','ok');
+  };
+  document.getElementById('b-copy').onclick=function(){copyTable(L);};
+  refresh(L);
+  setStatus('Guardado en este navegador.','ok');
+}
+
+function copyTable(L){
+  var k=L.metrics.length,calc=compute(L),comma=/^es/i.test(navigator.language||'es');
+  function f(x){var s=fmt(x);return comma?s.replace('.',','):s;}
+  function clean(s){return String(s).replace(/[\t\r\n]+/g,' ');}
+  var lines=[],h1=['Campos y áreas'],h2=[''];
+  TRI.forEach(function(t){for(var i=0;i<k;i++){h1.push(i?'':t);h2.push(L.metrics[i][1]);}});
+  L.totalIdx.forEach(function(m,i){h1.push(i?'':'Total de la gestión');h2.push(L.totalLabels?(m===1?'Avance':'Abandono'):L.metrics[m][1]);});
+  lines.push(h1,h2);
+  L.rows.forEach(function(r,i){
+    var row=[(r.c?r.c+' / ':'')+r.a+(r.s?' - '+r.s:'')];
+    state.vals[L.key][i].forEach(function(v,c){var x=num(v,lim(L,c));row.push(x===null?'':f(x));});
+    for(var j=0;j<L.totalIdx.length;j++)row.push(f(calc.rows[i][3*k+j]));
+    lines.push(row);
+  });
+  lines.push(['PROMEDIO'].concat(calc.prom.map(f)));
+  var text=lines.map(function(r){return r.map(clean).join('\t');}).join('\n');
+  if(L.qual&&hasQual(L)){
+    text+='\n\nValoración cualitativa';
+    TRI.forEach(function(t,ti){var q=state.qual[L.key]['t'+ti];if(q)text+='\n'+clean(t+': '+q);});
+  }
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();
+    setStatus(ok?'Tabla copiada. Pegue en Excel con Ctrl+V.':'No se pudo copiar automáticamente.',ok?'ok':'warn');
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){setStatus('Tabla copiada. Pegue en Excel con Ctrl+V.','ok');},fallback);
+  }else fallback();
+}
+
+document.querySelectorAll('[data-meta]').forEach(function(i){
+  i.value=state.meta[i.dataset.meta]||'';
+  i.addEventListener('input',function(){state.meta[i.dataset.meta]=i.value;save();});
+});
+
+renderTabs();renderPanel();
+})();
+</script>
+
+</body></html>
