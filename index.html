@@ -138,6 +138,7 @@ td.mono{font-family:var(--font-num);font-size:13px}
 .lvl-start td,.lvl-start th{border-left:2px solid var(--line)}
 .link{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:4px}
 .back{align-self:flex-start}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 </style>
 </head>
 <body>
@@ -449,12 +450,14 @@ function alert_inline(m){var e=$('status');if(e){e.textContent=m;e.className='st
 var ICON={
   cuadros:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>',
   bono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.8c0 2.4-5 1.2-5 3.6 0 1.1 1.1 1.8 2.5 1.8s2.5-.6 2.5-1.6"/></svg>',
+  diag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 12l2 2 4-4"/></svg>',
   estad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
 };
 /* Operativos que la página sabe dibujar. Su nombre, orden, estado y fecha límite
    se administran desde la pantalla "Administrar operativos" (tabla operativos). */
 var OPS=[
   {key:'cuadros',title:'Cuadro de Aprovechamiento',sub:'y Avance curricular',icon:ICON.cuadros,ready:true},
+  {key:'diag',title:'Diagnóstico educativo',sub:'de fin de gestión',icon:ICON.diag,ready:true},
   {key:'bono',title:'Bono Juancito Pinto',sub:'',icon:ICON.bono,ready:false},
   {key:'estad',title:'Estadísticas',sub:'',icon:ICON.estad,ready:false}
 ];
@@ -505,6 +508,7 @@ function openOp(k){
   var op=visibleOps().filter(function(o){return o.key===k;})[0];
   if(!op){main.innerHTML='<p class="note">Por ahora no hay operativos habilitados.</p>';return;}
   if(op.key==='cuadros'){if(me.es_admin)adminStart();else schoolStart(op);return;}
+  if(op.key==='diag'){diagStart(op);return;}
   main.innerHTML='<div class="soonbox"><h2>'+esc(op.title)+'</h2><p class="note">Este operativo todavía no está habilitado. Cuando se publique aparecerá aquí y podrá registrar su información.</p></div>';
 }
 
@@ -815,6 +819,108 @@ function viewUnidad(){
   if(!niveles.length){$('ue').innerHTML='<p class="note">Esta unidad no tiene niveles asignados.</p>';return;}
   Editor($('ue'),{levels:niveles,owner:p.nombre,data:function(k){return unitData(p.id,k);},
     onChange:function(k,ed){adm.updated[p.id]=new Date().toISOString();queueSave(p.id,k,unitData(p.id,k),ed);}});
+}
+
+/* ---------- Diagnóstico educativo de fin de gestión ---------- */
+var DSUB=[['regular','Educación Regular',['Inicial','Primaria','Secundaria']],['cea','Alternativa de adultos (CEA)',['Humanístico','Técnico']],['esp','Alternativa especial (CEE)',['Directa','Indirecta']]];
+var YN=['SI','NO'],CAL=['Muy buena','Buena','Regular','Deficiente'];
+var DF=[['agua','Agua potable',YN],['luz','Energía eléctrica',YN],['banos','Baños',YN],['inet','Servicio de internet',YN],['cinet','Calidad / estabilidad del internet',CAL],['infra','Estado general de infraestructura',CAL],['riesgo','Riesgos o daños identificados (riadas, granizo, otros)',null],['bth','Cuenta con BTH',YN],['bthesp','Especialidades de BTH',null],['bthest','Estado de ambiente y equipamiento BTH',CAL],['bthinst','Instituciones que apoyan al BTH',null]];
+var dg={profiles:[],data:{},q:'',unit:null};
+function dSub(k){return DSUB.filter(function(s){return s[0]===k;})[0]||DSUB[0];}
+function dNorm(d,p){d=(d&&typeof d==='object')?d:{};d.sub=d.sub||'regular';d.sie=d.sie!=null?d.sie:(/^\d+$/.test(p.usuario)?p.usuario:'');d.dep=d.dep||'';d.m=Array.isArray(d.m)?d.m:['','',''];DF.forEach(function(f){if(d[f[0]]==null)d[f[0]]='';});return d;}
+function dShown(p,d){var n=dSub(d.sub)[2],idx=n.map(function(_,i){return i;});if(d.sub==='regular'){var on=['inicial','primaria','secundaria'],f=idx.filter(function(i){return (p.niveles||[]).indexOf(on[i])>=0;});if(f.length)idx=f;}return idx;}
+function dReq(p,d){var r=['sie','dep','agua','luz','banos','inet','infra','bth'].filter(function(k){return k!=='sie'||true;});if(d.inet==='SI')r.push('cinet');if(d.bth==='SI')r.push('bthesp','bthest');return r;}
+function dRatio(p,d){var r=dReq(p,d),sh=dShown(p,d),tot=r.length+sh.length,f=0;r.forEach(function(k){if(String(d[k]).trim()!=='')f++;});sh.forEach(function(i){if(num(d.m[i],1e7)!==null)f++;});return f/tot;}
+function dTotal(p,d){return sum(dShown(p,d).map(function(i){return num(d.m[i],1e7);}));}
+function dHasData(d){return !!(d&&(d.dep||d.agua||d.infra||(d.m||[]).some(function(x){return x!==''&&x!=null;})));}
+
+function diagForm(box,p,d,o){
+  var ro=!!o.readonly,sub=dSub(d.sub),sh=dShown(p,d);
+  function sel(k,lab,opts){return '<label class="f">'+lab+'<select class="t" data-k="'+k+'"'+(ro?' disabled':'')+'><option value=""></option>'+opts.map(function(x){return '<option'+(d[k]===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>';}
+  function txt(k,lab,ph){return '<label class="f">'+lab+'<input class="t" data-k="'+k+'" maxlength="160" value="'+esc(d[k])+'"'+(ph?' placeholder="'+ph+'"':'')+(ro?' disabled':'')+'></label>';}
+  var h='<div class="status" id="dstatus" role="status"></div><div class="soonbox"><h2>Identificación y matrícula</h2><div class="dgrid">'+
+   '<label class="f">Subsistema<select class="t" data-k="sub"'+(ro?' disabled':'')+'>'+DSUB.map(function(s){return '<option value="'+s[0]+'"'+(d.sub===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('')+'</select></label>'+
+   txt('sie','Código SIE')+sel('dep','Dependencia',['Fiscal','Convenio','Privada']);
+  sh.forEach(function(i){h+='<label class="f">Matrícula '+sub[2][i]+'<input class="t" inputmode="numeric" data-m="'+i+'" value="'+esc(d.m[i])+'"'+(ro?' disabled':'')+'></label>';});
+  h+='<label class="f">Total<input class="t" id="dtot" disabled value="'+fmt(dTotal(p,d))+'"></label></div></div>'+
+   '<div class="soonbox"><h2>Servicios e infraestructura</h2><div class="dgrid">';
+  DF.slice(0,7).forEach(function(f){if(f[0]==='cinet'&&d.inet!=='SI')return;h+=f[2]?sel(f[0],f[1],f[2]):txt(f[0],f[1]);});
+  h+='</div></div><div class="soonbox"><h2>Bachillerato Técnico Humanístico (BTH)</h2><div class="dgrid">'+sel('bth','Cuenta con BTH',YN);
+  if(d.bth==='SI')DF.slice(8).forEach(function(f){h+=f[2]?sel(f[0],f[1],f[2]):txt(f[0],f[1]);});
+  h+='</div></div>';
+  box.innerHTML=h;
+  var self={setStatus:function(m,c){var e=$('dstatus');if(e){e.textContent=m;e.className='status '+(c||'');}}};
+  if(ro)return;
+  box.querySelectorAll('[data-k]').forEach(function(el){el.addEventListener(el.tagName==='SELECT'?'change':'input',function(){
+    var k=el.dataset.k;d[k]=el.value.trim?el.value.trim():el.value;o.onChange(self);
+    if(k==='sub'||k==='inet'||k==='bth')diagForm(box,p,d,o);
+  });});
+  box.querySelectorAll('[data-m]').forEach(function(el){el.addEventListener('input',function(){d.m[+el.dataset.m]=el.value.trim();$('dtot').value=fmt(dTotal(p,d));o.onChange(self);});});
+}
+function diagSave(p,d,self){queueSave(p.id,'diagnostico',d,self);}
+
+function diagStart(op){
+  var main=$('main'),closed=!!(op&&op.closed);
+  if(me.es_admin){diagAdmin();return;}
+  main.innerHTML='<p class="note">Cargando…</p>';
+  sb.from('cuadros').select('datos').eq('user_id',me.id).eq('gestion',G).eq('nivel','diagnostico').then(function(res){
+    if(res.error){main.innerHTML='<p class="msg">No se pudieron cargar sus datos. Recargue la página.</p>';return;}
+    var d=dNorm(res.data&&res.data[0]&&res.data[0].datos,me);
+    main.innerHTML='<div><p class="eyebrow">Diagnóstico educativo de fin de gestión · '+G+'</p><h2>'+esc(me.nombre)+'</h2></div>'+(closed?'<div class="banner">Este operativo cerró el '+fdate(op.deadline)+': puede consultar sus datos, pero ya no modificarlos.</div>':'')+'<div id="dbox" style="display:flex;flex-direction:column;gap:16px"></div>';
+    diagForm($('dbox'),me,d,{readonly:closed,onChange:function(self){diagSave(me,d,self);}});
+  });
+}
+
+function diagAdmin(){
+  $('main').innerHTML='<p class="note">Cargando las unidades educativas…</p>';
+  Promise.all([sb.from('profiles').select('*').order('usuario'),sb.from('cuadros').select('user_id,datos').eq('gestion',G).eq('nivel','diagnostico')]).then(function(r){
+    if(r[0].error||r[1].error){$('main').innerHTML='<p class="msg">No se pudieron cargar los datos. Recargue la página.</p>';return;}
+    dg.profiles=(r[0].data||[]).filter(function(p){return !p.es_admin;});dg.data={};
+    (r[1].data||[]).forEach(function(x){dg.data[x.user_id]=x.datos;});
+    diagList();
+  });
+}
+function dd(p){dg.data[p.id]=dNorm(dg.data[p.id],p);return dg.data[p.id];}
+function diagList(){
+  var main=$('main'),ps=dg.profiles,tot={n:ps.length,ok:0,m:0,agua:0,luz:0,inet:0,bad:0,bth:0,resp:0};
+  ps.forEach(function(p){var d=dd(p);if(dRatio(p,d)>=0.9999)tot.ok++;if(!dHasData(d))return;tot.resp++;tot.m+=dTotal(p,d)||0;
+    if(d.agua==='SI')tot.agua++;if(d.luz==='SI')tot.luz++;if(d.inet==='SI')tot.inet++;if(d.infra==='Deficiente')tot.bad++;if(d.bth==='SI')tot.bth++;});
+  function pc(x){return tot.resp?Math.round(100*x/tot.resp)+'%':'—';}
+  main.innerHTML='<div class="panel-head"><div><p class="eyebrow">Diagnóstico educativo de fin de gestión · '+G+'</p><h2>Resumen del distrito</h2></div><div class="actions"><button class="btn primary" id="d-xl" type="button">Descargar Excel</button><button class="btn" id="d-rf" type="button">Actualizar</button></div></div>'+
+   '<div class="counters"><div class="tablewrap" style="display:inline-block"><table><tbody>'+
+   [['Unidades con el diagnóstico completo',tot.ok+' de '+tot.n],['Matrícula total registrada',tot.m],['Con agua potable',pc(tot.agua)],['Con energía eléctrica',pc(tot.luz)],['Con internet',pc(tot.inet)],['Infraestructura deficiente',pc(tot.bad)],['Con BTH',pc(tot.bth)]].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+
+   '</tbody></table></div><p class="note" style="margin-top:6px">Los porcentajes se calculan sobre las '+tot.resp+' unidades que ya registraron datos.</p></div>'+
+   '<div class="toolbar"><label class="f" for="dq">Buscar por nombre o código<input class="t" id="dq" value="'+esc(dg.q)+'" autocomplete="off"></label></div>'+
+   '<div class="tablewrap"><table><thead><tr><th class="area">Unidad educativa</th><th>Subsistema</th><th>Estado</th><th>Matrícula</th><th>Agua</th><th>Luz</th><th>Baños</th><th>Internet</th><th>Infraestructura</th><th>BTH</th><th></th></tr></thead><tbody id="dbody"></tbody></table></div>';
+  function body(){
+    var q=dg.q.trim().toLowerCase();
+    $('dbody').innerHTML=ps.filter(function(p){return !q||(p.nombre+' '+p.usuario).toLowerCase().indexOf(q)>=0;}).map(function(p){
+      var d=dd(p),r=dRatio(p,d),has=dHasData(d);
+      function c(x){return '<td class="cc">'+(x||'<span class="na">·</span>')+'</td>';}
+      return '<tr><td class="area"><b>'+esc(p.nombre)+'</b><span>'+esc(p.usuario)+'</span></td><td class="txt">'+esc(dSub(d.sub)[1])+'</td><td class="cc">'+(has?chip(r):'<span class="chip none">—</span>')+'</td><td class="cc mono">'+fmt(dTotal(p,d))+'</td>'+
+        c(d.agua)+c(d.luz)+c(d.banos)+c(d.inet)+c(d.infra)+c(d.bth)+'<td class="acts"><button class="link" data-u="'+p.id+'" type="button">Abrir</button></td></tr>';
+    }).join('');
+    $('dbody').querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){diagUnit(ps.filter(function(p){return p.id===b.dataset.u;})[0]);};});
+  }
+  body();$('dq').oninput=function(){dg.q=this.value;body();};
+  $('d-rf').onclick=diagAdmin;$('d-xl').onclick=diagExcel;
+}
+function diagUnit(p){
+  var d=dd(p),main=$('main');
+  main.innerHTML='<button class="link back" id="d-back" type="button">← Volver al resumen</button><div><p class="eyebrow">Usuario '+esc(p.usuario)+' · Usted puede ver y corregir estos datos</p><h2>'+esc(p.nombre)+'</h2></div><div id="dbox" style="display:flex;flex-direction:column;gap:16px"></div>';
+  $('d-back').onclick=function(){if(Object.keys(pending).length){alert_inline('Espere a que termine de guardarse.');return;}diagList();};
+  diagForm($('dbox'),p,d,{onChange:function(self){diagSave(p,d,self);}});
+}
+function diagExcel(){
+  var X=window.XLSX.utils,wb=X.book_new(),U=function(s){return String(s==null?'':s).toUpperCase();};
+  DSUB.forEach(function(s){
+    var head=['N°','Distrito Educativo','Nombre de la UE/CE','Código SIE','Dependencia (fiscal/convenio/privada)'].concat(s[2].map(function(n){return 'Matrícula '+n;}),['Total','Tiene agua potable','Tiene energía eléctrica','Tiene baños','Tiene servicio de internet','Calidad / estabilidad de internet','Estado general de infraestructura','Riesgos o daños identificados','Cuenta con BTH','Especialidades de BTH','Estado de ambiente y equipamiento BTH','Instituciones que apoyan BTH']);
+    var rows=[],n=0;
+    dg.profiles.forEach(function(p){var d=dd(p);if(d.sub!==s[0]||!dHasData(d))return;n++;
+      rows.push([n,'YACUIBA',p.nombre,d.sie,U(d.dep)].concat(s[2].map(function(_,i){var v=num(d.m[i],1e7);return v===null?'':v;}),[dTotal(p,d)===null?'':dTotal(p,d),U(d.agua),U(d.luz),U(d.banos),U(d.inet),U(d.cinet),U(d.infra),U(d.riesgo),U(d.bth),U(d.bthesp),U(d.bthest),U(d.bthinst)]));});
+    X.book_append_sheet(wb,X.aoa_to_sheet([['RELEVAMIENTO DE INFORMACIÓN PARA EL DIAGNÓSTICO EDUCATIVO DE FIN DE GESTIÓN'],[s[1].toUpperCase()+' - '+G],[],head].concat(rows)),(s[0]==='regular'?'REGULAR':s[0]==='cea'?'ALT-CEA':'ALT-ESP'));
+  });
+  xlsxSave(wb,'diagnostico_yacuiba_'+G+'.xlsx');
 }
 
 /* ---------- inicio ---------- */
